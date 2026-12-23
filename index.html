@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#281a38">
+  <title>Personal Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <h1>My Tracker</h1>
+        <p>Your personal collection of goals and lists.</p>
+    </header>
+
+    <main class="container">
+
+        <section class="welcome">
+            <h2>Welcome Back!</h2>
+            <p>What would you like to work on today?</p>
+        </section>
+
+        <section class="tracker-section">
+            <div class="section-heading">
+                <h2>My Trackers</h2>
+                <button id="addTracker">+ New Tracker</button>
+            </div>
+
+            <div id="trackerList" class="tracker-grid">
+                <div class="empty-state">
+                    <h3>No trackers yet</h3>
+                    <p>Create your first tracker to get started!</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="script.js"></script>
+
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function() {
+        navigator.serviceWorker.register("./service-worker.js")
+            .then(function() {
+                console.log("My Tracker is ready for offline use!");
+            })
+            .catch(function(error) {
+                console.error("Service worker error:", error);
+            });
+    });
+}
+</script>
+
+</body>
+</html>

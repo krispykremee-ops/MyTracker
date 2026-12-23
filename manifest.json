@@ -1,0 +1,20 @@
+
+{
+  "name": "My Tracker",
+  "short_name": "My Tracker",
+  "description": "Your personal enchanted collection of goals and lists.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0812",
+  "theme_color": "#281a38",
+  "icons": [
+    {
+      "src": "Images/app-icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

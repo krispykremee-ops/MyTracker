@@ -1,0 +1,661 @@
+
+/* ==========================================
+   MY TRACKER
+   ENCHANTED LIBRARY THEME
+   Black • Royal Purple • Antique Gold
+========================================== */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --background: #0b0812;
+    --surface: #1a1225;
+    --surface-light: #281a38;
+    --purple: #70418f;
+    --purple-light: #ae82d2;
+    --gold: #d7b36c;
+    --gold-light: #f4dda5;
+    --text: #f2eaf5;
+    --muted: #b9a9c6;
+    --danger: #713743;
+    --border: #624477;
+}
+
+body {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+    background:
+        radial-gradient(ellipse at 50% 0%, #49245e55, transparent 45%),
+        radial-gradient(ellipse at 10% 50%, #321a4444, transparent 40%),
+        radial-gradient(ellipse at 90% 85%, #25163855, transparent 45%),
+        var(--background);
+}
+
+/* FANTASY CASTLE HEADER */
+
+.topbar {
+    position: relative;
+    overflow: hidden;
+    min-height: 300px;
+    padding: 55px 25px 40px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+
+    background:
+        linear-gradient(
+            to top,
+            #100916 0%,
+            #10091655 35%,
+            #10091622 100%
+        ),
+        url("images/header-art.png") center 45% / cover no-repeat;
+
+    border-bottom: 3px solid var(--gold);
+    box-shadow: 0 8px 30px #00000088;
+}
+
+.topbar::before,
+.topbar::after {
+    display: none;
+}
+
+.topbar h1 {
+    position: relative;
+    z-index: 1;
+    color: var(--gold-light);
+    font-size: clamp(32px, 7vw, 46px);
+    letter-spacing: 2px;
+    text-shadow: 0 3px 12px #000000;
+    margin-bottom: 8px;
+}
+
+.topbar p {
+    position: relative;
+    z-index: 1;
+    color: #fff0ff;
+    font-size: 15px;
+    text-shadow: 0 2px 8px #000000;
+}
+
+
+/* ==========================================
+   MAIN PAGE
+========================================== */
+
+.container {
+    width: 100%;
+    max-width: 1050px;
+    margin: auto;
+    padding: 30px 22px 90px;
+}
+
+/* ==========================================
+   WELCOME PANEL
+========================================== */
+
+.welcome {
+    position: relative;
+    overflow: hidden;
+
+    background:
+        radial-gradient(circle at 12% 50%, #8150a044, transparent 35%),
+        linear-gradient(135deg, #291b39, #17101f);
+
+    border: 2px solid var(--gold);
+    border-radius: 17px;
+    padding: 30px 25px;
+    margin-bottom: 45px;
+
+    box-shadow:
+        0 8px 25px #00000077,
+        inset 0 0 25px #76509c22;
+}
+
+.welcome::before {
+    content: "✧";
+    position: absolute;
+    right: 18px;
+    bottom: -35px;
+    font-size: 115px;
+    color: #d7b36c18;
+    pointer-events: none;
+}
+
+.welcome::after {
+    content: "✦";
+    position: absolute;
+    right: 40px;
+    top: 15px;
+    color: #d7b36c44;
+    font-size: 24px;
+}
+
+.welcome h2 {
+    color: var(--gold-light);
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: var(--muted);
+    font-size: 16px;
+}
+
+/* ==========================================
+   SECTION HEADINGS
+========================================== */
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.section-heading h2,
+.section-heading h3 {
+    color: var(--gold-light);
+}
+
+/* ==========================================
+   BUTTONS
+========================================== */
+
+button {
+    border: 1px solid var(--gold);
+    background: linear-gradient(135deg, #70418f, #432653);
+    color: #fff7e8;
+    padding: 13px 19px;
+    border-radius: 9px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+button:hover {
+    filter: brightness(1.2);
+}
+
+#addTracker {
+    width: 100%;
+    margin-bottom: 25px;
+    padding: 17px;
+
+    color: #211526;
+    font-size: 17px;
+
+    background:
+        linear-gradient(135deg, #e4c47f, #a77b3f);
+
+    border: 2px solid var(--gold-light);
+    border-radius: 10px;
+
+    box-shadow:
+        0 5px 18px #00000066,
+        inset 0 1px 5px #fff4c755;
+}
+
+/* ==========================================
+   TRACKER CARD GRID
+========================================== */
+
+.tracker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+/* ==========================================
+   ORNATE TRACKER CARDS
+========================================== */
+
+.tracker-card {
+    position: relative;
+    overflow: hidden;
+
+    background:
+        radial-gradient(circle at 85% 20%, #8050a044, transparent 40%),
+        linear-gradient(145deg, #2c1d3c, #17101f);
+
+    padding: 25px 22px;
+    border: 2px solid var(--gold);
+    border-radius: 15px;
+
+    box-shadow:
+        0 8px 25px #00000066,
+        inset 0 0 18px #76509c22;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.tracker-card::before {
+    content: "✧";
+    display: block;
+    color: var(--gold);
+    font-size: 29px;
+    margin-bottom: 10px;
+    text-shadow: 0 0 12px #d7b36c66;
+}
+
+.tracker-card::after {
+    content: "✦";
+    position: absolute;
+    right: 15px;
+    top: 10px;
+    color: #d7b36c33;
+    font-size: 42px;
+    pointer-events: none;
+}
+
+.tracker-card:active {
+    transform: scale(0.98);
+}
+
+.tracker-card:hover {
+    box-shadow:
+        0 10px 30px #76509c44,
+        inset 0 0 25px #76509c33;
+}
+
+.tracker-card h3 {
+    position: relative;
+    z-index: 1;
+    color: var(--gold-light);
+    font-size: 22px;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.tracker-card p {
+    position: relative;
+    z-index: 1;
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+
+.tracker-card .delete-button {
+    position: relative;
+    z-index: 2;
+}
+
+/* ==========================================
+   DELETE BUTTONS
+========================================== */
+
+.delete-button,
+.entry-delete {
+    background: linear-gradient(135deg, #874451, #562936);
+    border: 1px solid #c17b80;
+    color: #fff0ee;
+}
+
+.delete-button {
+    padding: 9px 14px;
+}
+
+/* ==========================================
+   EMPTY STATES
+========================================== */
+
+.empty-state {
+    width: 100%;
+    background: #1a1225;
+    border: 1px dashed var(--gold);
+    border-radius: 14px;
+    padding: 30px 20px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.empty-state h3 {
+    color: var(--gold-light);
+    margin-bottom: 8px;
+}
+
+/* ==========================================
+   DETAIL PAGES
+========================================== */
+
+#detailView h2 {
+    color: var(--gold-light);
+    font-size: 29px;
+    margin-bottom: 10px;
+}
+
+#detailView > p {
+    color: var(--muted);
+    margin-bottom: 30px;
+}
+
+.back-button {
+    background: linear-gradient(135deg, #342344, #21152e);
+    border: 1px solid var(--purple-light);
+    margin-bottom: 25px;
+}
+
+/* ==========================================
+   ENTRY LIST
+========================================== */
+
+.entry-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.entry-item {
+    background:
+        radial-gradient(circle at 90% 10%, #70418f22, transparent 45%),
+        linear-gradient(145deg, #24182f, #17101f);
+
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--purple-light);
+    padding: 18px;
+    border-radius: 13px;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    box-shadow: 0 5px 15px #00000055;
+    flex-wrap: wrap;
+}
+
+.entry-item .entry-content {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.entry-content strong {
+    color: var(--text);
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.completed-entry {
+    text-decoration: line-through;
+    color: #81768b !important;
+}
+
+.entry-item > input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--gold);
+    flex-shrink: 0;
+}
+
+.entry-delete {
+    padding: 7px 13px;
+    font-size: 20px;
+}
+
+.edit-entry-button {
+    background: linear-gradient(135deg, #70418f, #432653);
+    border-color: var(--purple-light);
+}
+
+/* ==========================================
+   QUANTITY CONTROLS
+========================================== */
+
+.quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.quantity-controls input {
+    width: 85px;
+    padding: 10px;
+    background: #0e0a14;
+    color: var(--text);
+    border: 1px solid var(--purple-light);
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+.quantity-controls span {
+    color: var(--gold);
+    font-weight: bold;
+}
+
+/* ==========================================
+   PROGRESS BARS
+========================================== */
+
+.progress-track {
+    display: block;
+    width: 100%;
+    height: 13px;
+    min-height: 13px;
+    background: #493354;
+    border: 1px solid #76509c;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.progress-fill {
+    display: block;
+    height: 100%;
+    min-height: 11px;
+
+    background: linear-gradient(
+        90deg,
+        #70418f,
+        #b28ae0,
+        #d7b36c
+    );
+
+    border-radius: 20px;
+    transition: width 0.35s ease;
+}
+
+.quantity-progress {
+    color: var(--gold-light);
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+/* ==========================================
+   UNDO MESSAGE
+========================================== */
+
+#undoMessage {
+    position: fixed;
+    bottom: 25px;
+    left: 15px;
+    right: 15px;
+
+    background: #24182f;
+    color: var(--text);
+
+    padding: 16px;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    box-shadow: 0 4px 20px #00000099;
+    z-index: 1000;
+}
+
+#undoMessage button {
+    background: #b18a4e;
+    color: #170f1d;
+}
+
+/* ==========================================
+   PICTURE IMPORT
+========================================== */
+
+.import-overlay {
+    position: fixed;
+    inset: 0;
+    background: #000000dd;
+    z-index: 2000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.import-panel {
+    background: #1a1225;
+    border: 1px solid var(--gold);
+
+    width: 100%;
+    max-width: 550px;
+    max-height: 85vh;
+    overflow-y: auto;
+
+    padding: 22px;
+    border-radius: 16px;
+
+    box-shadow: 0 10px 40px #000000aa;
+}
+
+.import-panel h2 {
+    color: var(--gold-light);
+    margin-bottom: 10px;
+}
+
+.import-panel p {
+    color: var(--muted);
+    margin-bottom: 20px;
+}
+
+.import-review-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.import-review-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #281a38;
+    padding: 12px;
+    border-radius: 10px;
+}
+
+.import-review-row input[type="checkbox"] {
+    width: 21px;
+    height: 21px;
+    accent-color: var(--gold);
+    flex-shrink: 0;
+}
+
+.import-name {
+    min-width: 0;
+    flex: 1;
+    padding: 9px;
+    background: #0e0a14;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+.import-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* ==========================================
+   HIDDEN ELEMENTS
+========================================== */
+
+[hidden] {
+    display: none !important;
+}
+
+/* ==========================================
+   MOBILE LAYOUT
+========================================== */
+
+@media (max-width: 480px) {
+
+    .topbar {
+        padding: 35px 20px 38px;
+    }
+
+    .topbar h1 {
+        font-size: 32px;
+    }
+
+    .container {
+        padding: 25px 17px 70px;
+    }
+
+    .welcome {
+        padding: 25px 20px;
+        margin-bottom: 35px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+    }
+
+    .tracker-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tracker-card {
+        padding: 23px;
+    }
+
+    .entry-actions {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .entry-actions button {
+        flex: 1;
+        font-size: 13px;
+        padding: 11px 8px;
+    }
+
+    .import-actions {
+        flex-wrap: wrap;
+    }
+
+    .import-actions button {
+        flex: 1;
+    }
+}
