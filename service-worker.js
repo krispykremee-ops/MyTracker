@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "my-tracker-v1";
+const CACHE_NAME = "my-tracker-v2";
     
 const FILES_TO_CACHE = [
     "./",
