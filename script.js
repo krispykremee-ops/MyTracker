@@ -4,7 +4,7 @@
 document.addEventListener("DOMContentLoaded", function() {
 
     // =====================================
-    // PERSONAL TRACKER DATA
+    // DATA
     // =====================================
 
     let trackers = [];
@@ -20,6 +20,11 @@ document.addEventListener("DOMContentLoaded", function() {
     let currentTracker = null;
     let currentCategory = null;
     let undoData = null;
+
+    let selectionMode = false;
+    let selectedEntries = new Set();
+    let pressTimer = null;
+    let longPressTriggered = false;
 
     const button = document.getElementById("addTracker");
     const trackerList = document.getElementById("trackerList");
@@ -51,7 +56,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
         trackerList.innerHTML = "";
 
-        if (trackers.length === 0) {
+        if (!trackers.length) {
             trackerList.innerHTML = `
                 <div class="empty-state">
                     <h3>No trackers yet</h3>
@@ -203,6 +208,8 @@ document.addEventListener("DOMContentLoaded", function() {
 
     function displayCategories() {
 
+        exitSelection();
+
         detailView.innerHTML = "";
 
         const back = document.createElement("button");
@@ -283,7 +290,7 @@ document.addEventListener("DOMContentLoaded", function() {
             list.appendChild(card);
         });
 
-        if (currentTracker.categories.length === 0) {
+        if (!currentTracker.categories.length) {
             list.innerHTML = `
                 <div class="empty-state">
                     <h3>No categories yet</h3>
@@ -336,12 +343,153 @@ document.addEventListener("DOMContentLoaded", function() {
 
         if (!currentCategory) return;
 
+        exitSelection();
         displayEntries();
     }
 
 
     // =====================================
-    // EDIT ENTRY TYPE
+    // SELECTION MODE
+    // =====================================
+
+    function enterSelection(entryId) {
+
+        selectionMode = true;
+        selectedEntries.clear();
+
+        selectedEntries.add(entryId);
+
+        displayEntries();
+    }
+
+
+    function exitSelection() {
+
+        selectionMode = false;
+        selectedEntries.clear();
+
+        if (pressTimer) {
+            clearTimeout(pressTimer);
+            pressTimer = null;
+        }
+    }
+
+
+    function toggleEntrySelection(entryId) {
+
+        if (selectedEntries.has(entryId)) {
+            selectedEntries.delete(entryId);
+        } else {
+            selectedEntries.add(entryId);
+        }
+
+        if (selectedEntries.size === 0) {
+            exitSelection();
+        }
+
+        displayEntries();
+    }
+
+
+    function toggleSelectAll() {
+
+        if (!currentCategory) return;
+
+        if (
+            selectedEntries.size ===
+            currentCategory.entries.length
+        ) {
+            selectedEntries.clear();
+        } else {
+            selectedEntries = new Set(
+                currentCategory.entries.map(entry => entry.id)
+            );
+        }
+
+        displayEntries();
+    }
+
+
+    // =====================================
+    // APPLY CHECKBOX OR QUANTITY TO SELECTED
+    // =====================================
+
+    function applyToSelected(type) {
+
+        if (!currentCategory || selectedEntries.size === 0) {
+            return;
+        }
+
+        const selected = currentCategory.entries.filter(
+            entry => selectedEntries.has(entry.id)
+        );
+
+        if (!selected.length) return;
+
+        if (type === "quantity") {
+
+            const answer = prompt(
+                `Enter one target quantity for all ${selected.length} selected entries:`
+            );
+
+            if (answer === null) return;
+
+            if (
+                answer.trim() === "" ||
+                !Number.isFinite(Number(answer)) ||
+                Number(answer) <= 0
+            ) {
+                alert("Please enter a valid target greater than zero.");
+                return;
+            }
+
+            const target = Number(answer);
+
+            if (!confirm(
+                `Apply Quantity with a target of ${target} to ${selected.length} entries?`
+            )) return;
+
+            selected.forEach(entry => {
+
+                if (entry.type !== "quantity") {
+                    entry.current = 0;
+                }
+
+                entry.type = "quantity";
+                entry.target = target;
+
+                if (typeof entry.current !== "number") {
+                    entry.current = 0;
+                }
+
+                delete entry.completed;
+            });
+
+        } else if (type === "checkbox") {
+
+            if (!confirm(
+                `Convert ${selected.length} selected entries to checkboxes?`
+            )) return;
+
+            selected.forEach(entry => {
+
+                entry.type = "checkbox";
+                entry.completed = false;
+
+                delete entry.current;
+                delete entry.target;
+            });
+        }
+
+        saveTrackers();
+
+        exitSelection();
+        displayEntries();
+    }
+
+
+    // =====================================
+    // EDIT ONE ENTRY'S TYPE
     // =====================================
 
     function editEntrySettings(entry) {
@@ -389,7 +537,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 !Number.isFinite(Number(answer)) ||
                 Number(answer) <= 0
             ) {
-                alert("Please enter a valid target greater than zero.");
+                alert("Please enter a valid target.");
                 return;
             }
 
@@ -423,7 +571,11 @@ document.addEventListener("DOMContentLoaded", function() {
         const back = document.createElement("button");
         back.textContent = "← Back to Categories";
         back.className = "back-button";
-        back.onclick = displayCategories;
+
+        back.onclick = function() {
+            exitSelection();
+            displayCategories();
+        };
 
         const heading = document.createElement("h2");
         heading.textContent = currentCategory.name;
@@ -455,6 +607,78 @@ document.addEventListener("DOMContentLoaded", function() {
         const list = document.createElement("div");
         list.className = "entry-list";
 
+
+        // =================================
+        // BULK SELECTION TOOLBAR
+        // =================================
+
+        if (selectionMode) {
+
+            const toolbar = document.createElement("div");
+            toolbar.className = "bulk-toolbar";
+
+            const selectedText = document.createElement("strong");
+            selectedText.textContent =
+                `${selectedEntries.size} selected`;
+
+            const selectAll = document.createElement("button");
+
+            selectAll.textContent =
+                selectedEntries.size === currentCategory.entries.length
+                    ? "Deselect All"
+                    : "Select All";
+
+            selectAll.onclick = toggleSelectAll;
+
+            const checkboxButton = document.createElement("button");
+            checkboxButton.textContent = "☑ Checkbox";
+            checkboxButton.onclick = function() {
+                applyToSelected("checkbox");
+            };
+
+            const quantityButton = document.createElement("button");
+            quantityButton.textContent = "# Quantity";
+            quantityButton.onclick = function() {
+                applyToSelected("quantity");
+            };
+
+            const cancelButton = document.createElement("button");
+            cancelButton.textContent = "Cancel";
+            cancelButton.className = "back-button";
+            cancelButton.onclick = function() {
+                exitSelection();
+                displayEntries();
+            };
+
+            toolbar.append(
+                selectedText,
+                selectAll,
+                checkboxButton,
+                quantityButton,
+                cancelButton
+            );
+
+            detailView.append(
+                back,
+                heading,
+                toolbar,
+                section
+            );
+
+        } else {
+
+            detailView.append(
+                back,
+                heading,
+                section
+            );
+        }
+
+
+        // =================================
+        // INDIVIDUAL ENTRIES
+        // =================================
+
         currentCategory.entries.forEach(entry => {
 
             if (!entry.type) {
@@ -463,6 +687,10 @@ document.addEventListener("DOMContentLoaded", function() {
 
             const item = document.createElement("div");
             item.className = "entry-item";
+
+            if (selectionMode && selectedEntries.has(entry.id)) {
+                item.classList.add("selected-entry");
+            }
 
             const content = document.createElement("div");
             content.className = "entry-content";
@@ -493,8 +721,6 @@ document.addEventListener("DOMContentLoaded", function() {
                     entry.target = 1;
                 }
 
-                // MANUAL CURRENT AMOUNT
-
                 const quantityRow = document.createElement("div");
                 quantityRow.className = "quantity-controls";
 
@@ -511,11 +737,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 target.min = "1";
                 target.value = entry.target;
 
-                quantityRow.append(
-                    current,
-                    separator,
-                    target
-                );
+                quantityRow.append(current, separator, target);
 
 
                 // PROGRESS BAR
@@ -548,8 +770,6 @@ document.addEventListener("DOMContentLoaded", function() {
                         `${Math.round(percentage)}% completed`;
                 }
 
-
-                // MANUAL QUANTITY CHANGES
 
                 function updateQuantity() {
 
@@ -587,12 +807,9 @@ document.addEventListener("DOMContentLoaded", function() {
                 addButton = document.createElement("button");
                 addButton.textContent = "+";
                 addButton.className = "edit-entry-button";
-                addButton.setAttribute("aria-label", "Add one");
 
                 addButton.onclick = function() {
-
                     entry.current += 1;
-
                     saveTrackers();
                     displayEntries();
                 };
@@ -603,15 +820,9 @@ document.addEventListener("DOMContentLoaded", function() {
                 subtractButton = document.createElement("button");
                 subtractButton.textContent = "−";
                 subtractButton.className = "edit-entry-button";
-                subtractButton.setAttribute("aria-label", "Subtract one");
 
                 subtractButton.onclick = function() {
-
-                    entry.current = Math.max(
-                        0,
-                        entry.current - 1
-                    );
-
+                    entry.current = Math.max(0, entry.current - 1);
                     saveTrackers();
                     displayEntries();
                 };
@@ -637,9 +848,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 checkbox.checked = !!entry.completed;
 
                 checkbox.onchange = function() {
-
                     entry.completed = checkbox.checked;
-
                     saveTrackers();
                     displayEntries();
                 };
@@ -649,6 +858,73 @@ document.addEventListener("DOMContentLoaded", function() {
                 if (entry.completed) {
                     name.classList.add("completed-entry");
                 }
+            }
+
+
+            // =================================
+            // SELECTION CHECKBOX
+            // =================================
+
+            if (selectionMode) {
+
+                const selectBox = document.createElement("input");
+                selectBox.type = "checkbox";
+                selectBox.className = "bulk-select-checkbox";
+                selectBox.checked = selectedEntries.has(entry.id);
+
+                selectBox.onclick = function(event) {
+                    event.stopPropagation();
+                };
+
+                selectBox.onchange = function() {
+                    toggleEntrySelection(entry.id);
+                };
+
+                item.prepend(selectBox);
+
+            } else {
+
+                // Long press to enter selection mode.
+                item.addEventListener("pointerdown", function(event) {
+
+                    if (
+                        event.target.closest("button") ||
+                        event.target.closest("input")
+                    ) return;
+
+                    longPressTriggered = false;
+
+                    pressTimer = setTimeout(function() {
+                        longPressTriggered = true;
+                        enterSelection(entry.id);
+                    }, 550);
+
+                });
+
+                item.addEventListener("pointerup", function() {
+                    if (pressTimer) {
+                        clearTimeout(pressTimer);
+                        pressTimer = null;
+                    }
+                });
+
+                item.addEventListener("pointerleave", function() {
+                    if (pressTimer) {
+                        clearTimeout(pressTimer);
+                        pressTimer = null;
+                    }
+                });
+
+                item.addEventListener("pointercancel", function() {
+                    if (pressTimer) {
+                        clearTimeout(pressTimer);
+                        pressTimer = null;
+                    }
+                });
+
+                item.addEventListener("contextmenu", function(event) {
+                    event.preventDefault();
+                });
             }
 
 
@@ -682,16 +958,26 @@ document.addEventListener("DOMContentLoaded", function() {
                         item => item.id !== entry.id
                     );
 
+                selectedEntries.delete(entry.id);
+
                 saveTrackers();
                 displayEntries();
             };
 
 
             // =================================
-            // ADD BUTTONS TO ENTRY
+            // ADD BUTTONS
             // =================================
 
-            if (addButton && subtractButton) {
+            if (selectionMode) {
+
+                item.append(
+                    content,
+                    settings,
+                    remove
+                );
+
+            } else if (addButton && subtractButton) {
 
                 item.append(
                     content,
@@ -714,7 +1000,7 @@ document.addEventListener("DOMContentLoaded", function() {
         });
 
 
-        if (currentCategory.entries.length === 0) {
+        if (!currentCategory.entries.length) {
             list.innerHTML = `
                 <div class="empty-state">
                     <h3>No entries yet</h3>
@@ -723,12 +1009,7 @@ document.addEventListener("DOMContentLoaded", function() {
             `;
         }
 
-        detailView.append(
-            back,
-            heading,
-            section,
-            list
-        );
+        detailView.appendChild(list);
     }
 
 
@@ -808,7 +1089,7 @@ document.addEventListener("DOMContentLoaded", function() {
             .map(name => name.trim())
             .filter(name => name.length > 0);
 
-        if (names.length === 0) return;
+        if (!names.length) return;
 
         if (!confirm(`Add ${names.length} entries?`)) return;
 
@@ -902,7 +1183,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
                 }).filter(entry => entry.name.length > 0);
 
-                if (detected.length === 0) {
+                if (!detected.length) {
                     alert("No entries were detected.");
                     return;
                 }

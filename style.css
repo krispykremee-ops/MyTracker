@@ -659,3 +659,50 @@ button:hover {
         flex: 1;
     }
 }
+
+/* =====================================
+   BULK SELECTION MODE
+===================================== */
+
+.bulk-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #281a38, #17101f);
+    border: 1px solid #d7b36c;
+    border-radius: 13px;
+    padding: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 18px #00000066;
+}
+
+.bulk-toolbar strong {
+    width: 100%;
+    color: #f4dda5;
+    font-size: 17px;
+}
+
+.bulk-toolbar button {
+    flex: 1;
+    min-width: 105px;
+    padding: 11px 8px;
+    font-size: 13px;
+}
+
+.bulk-select-checkbox {
+    width: 23px;
+    height: 23px;
+    accent-color: #d7b36c;
+    flex-shrink: 0;
+}
+
+.entry-item.selected-entry {
+    border: 2px solid #d7b36c;
+    background: linear-gradient(135deg, #39234d, #21152e);
+    box-shadow: 0 0 14px #b28ae044;
+}
+
+.entry-item {
+    touch-action: pan-y;
+}
