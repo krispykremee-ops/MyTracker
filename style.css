@@ -706,3 +706,30 @@ button:hover {
 .entry-item {
     touch-action: pan-y;
 }
+/* =====================================
+   ENTRY SEARCH
+===================================== */
+
+.entry-search {
+    display: block;
+    width: 100%;
+    padding: 15px 17px;
+    margin: 20px 0;
+    background: #1a1225;
+    color: var(--text);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16px;
+    outline: none;
+    box-shadow: 0 4px 15px #00000055;
+}
+
+.entry-search::placeholder {
+    color: var(--muted);
+}
+
+.entry-search:focus {
+    border-color: var(--gold-light);
+    box-shadow: 0 0 12px #d7b36c44;
+}

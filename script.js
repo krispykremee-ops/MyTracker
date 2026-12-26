@@ -20,6 +20,7 @@ document.addEventListener("DOMContentLoaded", function() {
     let currentTracker = null;
     let currentCategory = null;
     let undoData = null;
+    let entrySearch = "";
 
     let selectionMode = false;
     let selectedEntries = new Set();
@@ -606,7 +607,24 @@ document.addEventListener("DOMContentLoaded", function() {
 
         const list = document.createElement("div");
         list.className = "entry-list";
+      // ENTRY SEARCH BAR
+const searchBox = document.createElement("input");
+      alert("SEARCH BAR CODE IS RUNNING!");
+searchBox.type = "search";
+searchBox.id = "entrySearch";
+searchBox.className = "entry-search";
+searchBox.placeholder = "🔎 Search entries...";
+searchBox.value = entrySearch;
 
+searchBox.oninput = function() {
+    const cursorPosition = searchBox.selectionStart;
+    entrySearch = searchBox.value;
+    displayEntries();
+
+    const updatedSearch = document.getElementById("entrySearch");
+    updatedSearch.focus();
+    updatedSearch.setSelectionRange(cursorPosition, cursorPosition);
+};
 
         // =================================
         // BULK SELECTION TOOLBAR
@@ -679,7 +697,11 @@ document.addEventListener("DOMContentLoaded", function() {
         // INDIVIDUAL ENTRIES
         // =================================
 
-        currentCategory.entries.forEach(entry => {
+        const filteredEntries = currentCategory.entries.filter(entry =>
+    entry.name.toLowerCase().includes(entrySearch.trim().toLowerCase())
+);
+
+filteredEntries.forEach(entry => {
 
             if (!entry.type) {
                 entry.type = "checkbox";
@@ -1001,15 +1023,23 @@ document.addEventListener("DOMContentLoaded", function() {
 
 
         if (!currentCategory.entries.length) {
-            list.innerHTML = `
-                <div class="empty-state">
-                    <h3>No entries yet</h3>
-                    <p>Add your first item!</p>
-                </div>
-            `;
-        }
+    list.innerHTML = `
+        <div class="empty-state">
+            <h3>No entries yet</h3>
+            <p>Add your first item!</p>
+        </div>
+    `;
+} else if (!filteredEntries.length) {
+    list.innerHTML = `
+        <div class="empty-state">
+            <h3>No matching entries</h3>
+            <p>Try another search.</p>
+        </div>
+    `;
+}
 
-        detailView.appendChild(list);
+section.appendChild(searchBox);
+detailView.appendChild(list);
     }
 
 
@@ -1321,6 +1351,5 @@ document.addEventListener("DOMContentLoaded", function() {
 
     button.addEventListener("click", addTracker);
 
-    displayTrackers();
-
+  displayTrackers();
 });
