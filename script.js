@@ -609,7 +609,6 @@ document.addEventListener("DOMContentLoaded", function() {
         list.className = "entry-list";
       // ENTRY SEARCH BAR
 const searchBox = document.createElement("input");
-      alert("SEARCH BAR CODE IS RUNNING!");
 searchBox.type = "search";
 searchBox.id = "entrySearch";
 searchBox.className = "entry-search";
